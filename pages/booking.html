@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>حجز موعد - مركز الأسنان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/booking.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container">
+    <div class="header__inner">
+      <a href="../index.html" class="logo">
+        <span class="logo__icon">🦷</span>
+        <div class="logo__text"><strong>مركز الأسنان</strong><small>الرياض - 3 فروع</small></div>
+      </a>
+      <nav class="nav" id="nav">
+        <ul class="nav__list">
+          <li><a href="../index.html" class="nav__link">الرئيسية</a></li>
+          <li><a href="branches.html" class="nav__link">الفروع</a></li>
+          <li><a href="booking.html" class="nav__link active">احجز موعد</a></li>
+          <li><a href="gallery.html" class="nav__link">معرض الحالات</a></li>
+          <li><a href="blog.html" class="nav__link">المدونة</a></li>
+        </ul>
+      </nav>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="booking-page">
+  <div class="container">
+    <div class="booking-header">
+      <h1>احجز موعدك</h1>
+      <p>اختر الفرع والطبيب والوقت المناسب لك في خطوات بسيطة</p>
+    </div>
+
+    <!-- STEPS INDICATOR -->
+    <div class="steps-bar" id="stepsBar">
+      <div class="step-item active" data-step="1"><span class="step-num">1</span><span class="step-label">الفرع</span></div>
+      <div class="step-item" data-step="2"><span class="step-num">2</span><span class="step-label">التخصص</span></div>
+      <div class="step-item" data-step="3"><span class="step-num">3</span><span class="step-label">الطبيب</span></div>
+      <div class="step-item" data-step="4"><span class="step-num">4</span><span class="step-label">الموعد</span></div>
+      <div class="step-item" data-step="5"><span class="step-num">5</span><span class="step-label">بياناتك</span></div>
+      <div class="step-item" data-step="6"><span class="step-num">6</span><span class="step-label">التأكيد</span></div>
+    </div>
+
+    <!-- BOOKING FORM -->
+    <div class="booking-container" id="bookingContainer"></div>
+  </div>
+</main>
+
+<script src="../js/booking.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

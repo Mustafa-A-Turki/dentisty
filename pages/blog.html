@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>المدونة الطبية - مركز الأسنان</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .blog-page { padding-top: 100px; padding-bottom: 80px; background: var(--bg); min-height: 100vh; }
+    .blog-header { text-align: center; margin-bottom: 52px; }
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+    .blog-card { background: white; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); transition: all 0.3s; }
+    .blog-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .blog-card__thumb { height: 180px; overflow: hidden; position: relative; }
+    .blog-card__thumb svg { width: 100%; height: 100%; display: block; }
+    .blog-card__body { padding: 24px; }
+    .blog-card__meta { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .blog-card__cat { background: var(--bg2); color: var(--primary); font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 50px; }
+    .blog-card__date { color: var(--text-muted); font-size: 0.82rem; }
+    .blog-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; line-height: 1.5; }
+    .blog-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 18px; }
+    .blog-card__readmore { color: var(--primary); font-weight: 700; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; transition: gap 0.2s; cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; }
+    .blog-card__readmore:hover { gap: 10px; }
+
+    /* Modal */
+    .article-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+    .article-modal.open { display: flex; }
+    .article-modal__box { background: white; border-radius: var(--radius); max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .article-modal__header { padding: 28px 32px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: white; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .article-modal__header h2 { font-size: 1.25rem; font-weight: 900; line-height: 1.4; }
+    .article-modal__close { background: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+    .article-modal__close:hover { background: var(--border); }
+    .article-modal__meta { display: flex; gap: 10px; align-items: center; padding: 14px 32px; border-bottom: 1px solid var(--border); }
+    .article-modal__body { padding: 28px 32px; color: var(--text); font-size: 0.95rem; line-height: 1.95; }
+    .article-modal__body p { margin-bottom: 16px; }
+    .article-modal__body h4 { font-size: 1rem; font-weight: 800; margin: 22px 0 10px; color: var(--primary); }
+    .article-modal__cta { padding: 0 32px 32px; }
+    @media (max-width: 560px) {
+      .article-modal__header, .article-modal__body, .article-modal__cta, .article-modal__meta { padding-right: 20px; padding-left: 20px; }
+    }
+  </style>
+</head>
+<body>
+<header class="header" id="header">
+  <div class="container">
+    <div class="header__inner">
+      <a href="../index.html" class="logo">
+        <span class="logo__icon">🦷</span>
+        <div class="logo__text"><strong>مركز الأسنان</strong><small>الرياض</small></div>
+      </a>
+      <nav class="nav" id="nav">
+        <ul class="nav__list">
+          <li><a href="../index.html" class="nav__link">الرئيسية</a></li>
+          <li><a href="branches.html" class="nav__link">الفروع</a></li>
+          <li><a href="booking.html" class="nav__link">احجز موعد</a></li>
+          <li><a href="gallery.html" class="nav__link">معرض الحالات</a></li>
+          <li><a href="blog.html" class="nav__link active">المدونة</a></li>
+        </ul>
+      </nav>
+      <a href="booking.html" class="btn btn--primary btn--sm header__cta">احجز الآن</a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="blog-page">
+  <div class="container">
+    <div class="blog-header">
+      <span class="section-badge">المدونة الطبية</span>
+      <h1 class="section-title">نصائح وإرشادات طبية</h1>
+      <p class="section-desc">محتوى طبي متخصص من فريق أطبائنا لصحة أسنانك</p>
+    </div>
+    <div class="blog-grid" id="blogGrid"></div>
+  </div>
+</main>
+
+<!-- ARTICLE MODAL -->
+<div class="article-modal" id="articleModal" role="dialog" aria-modal="true">
+  <div class="article-modal__box">
+    <div class="article-modal__header">
+      <h2 id="modalTitle"></h2>
+      <button class="article-modal__close" onclick="closeModal()" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="article-modal__meta" id="modalMeta"></div>
+    <div class="article-modal__body" id="modalBody"></div>
+    <div class="article-modal__cta">
+      <a href="booking.html" class="btn btn--primary">📅 احجز موعدك الآن</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+const articles = [
+  {
+    thumb: '🦷', cat: 'تقويم الأسنان', date: 'يونيو 2026',
+    title: 'كيف تختار بين التقويم الشفاف والمعدني؟',
+    excerpt: 'يتساءل كثير من المرضى عن الفرق بين خيارات التقويم المتاحة. في هذا المقال نوضح مزايا وعيوب كل نوع لمساعدتك في اتخاذ القرار الصحيح.',
+    content: `
+      <p>يُعدّ التقويم من أكثر إجراءات طب الأسنان شيوعاً، ويواجه كثير من المرضى سؤالاً واحداً: هل أختار التقويم الشفاف أم المعدني؟</p>
+      <h4>التقويم المعدني</h4>
+      <p>الخيار الكلاسيكي والأكثر فعالية في حالات الانحراف الشديد. يتميز بدقة التحكم وانخفاض التكلفة نسبياً، لكنه واضح للعيان.</p>
+      <h4>التقويم الشفاف (Invisalign)</h4>
+      <p>مثالي للبالغين الراغبين في المظهر الجمالي. يمكن إزالته عند الأكل والتنظيف، لكنه يتطلب انضباطاً في ارتدائه 22 ساعة يومياً وقد لا يناسب الحالات المعقدة.</p>
+      <h4>ماذا تختار؟</h4>
+      <p>القرار يعتمد على شدة الحالة، والميزانية، والعمر، والتفضيل الشخصي. استشر طبيب التقويم لتحديد الخيار الأنسب لحالتك.</p>
+    `
+  },
+  {
+    thumb: '✨', cat: 'تبييض الأسنان', date: 'مايو 2026',
+    title: '5 أشياء يجب معرفتها قبل تبييض أسنانك',
+    excerpt: 'التبييض إجراء شائع وآمن عند إجراؤه بشكل صحيح. تعرف على أبرز النصائح والتحذيرات التي يجب أخذها بعين الاعتبار قبل البدء.',
+    content: `
+      <p>تبييض الأسنان إجراء بسيط يمنحك ابتسامة أكثر إشراقاً، لكن قبل البدء هناك أمور مهمة يجب معرفتها.</p>
+      <h4>1. التبييض لا يؤثر على التيجان والحشوات</h4>
+      <p>المواد التعويضية لا تستجيب لمواد التبييض، لذا قد يظهر تفاوت في اللون إذا كان لديك ترميمات سابقة.</p>
+      <h4>2. الحساسية طبيعية ومؤقتة</h4>
+      <p>قد تشعر ببعض الحساسية خلال 24-48 ساعة بعد الجلسة، وهي تزول من تلقاء نفسها.</p>
+      <h4>3. الابتعاد عن الملونات بعد الجلسة</h4>
+      <p>تجنب القهوة والشاي والكاتشب لمدة 48 ساعة على الأقل بعد الجلسة للحفاظ على النتيجة.</p>
+      <h4>4. التبييض المنزلي أقل فعالية</h4>
+      <p>منتجات التبييض المنزلي أضعف تركيزاً من تلك المستخدمة في العيادة وتستغرق وقتاً أطول.</p>
+      <h4>5. النتيجة ليست دائمة</h4>
+      <p>تدوم نتيجة التبييض من 6 أشهر إلى سنتين حسب العادات الغذائية والاهتمام بنظافة الفم.</p>
+    `
+  },
+  {
+    thumb: '🔩', cat: 'زراعة الأسنان', date: 'أبريل 2026',
+    title: 'الزراعة الفورية: ما هي وكيف تعمل؟',
+    excerpt: 'تتيح الزراعة الفورية للمريض الحصول على السن الصناعي في نفس جلسة الخلع. اكتشف كيف تغيرت تقنيات الزراعة في السنوات الأخيرة.',
+    content: `
+      <p>الزراعة الفورية تقنية حديثة تتيح وضع الغرسة في نفس جلسة خلع السن التالف، مما يوفر الوقت ويقلل عدد الزيارات.</p>
+      <h4>كيف تتم العملية؟</h4>
+      <p>بعد خلع السن بعناية، يقوم الطبيب بتنظيف الموقع وتهيئته، ثم يضع الغرسة المعدنية (التيتانيوم) مباشرة في العظم.</p>
+      <h4>هل تناسب الجميع؟</h4>
+      <p>لا، تتطلب الزراعة الفورية كثافة عظمية كافية وغياب الالتهابات. يقرر الطبيب مدى الأهلية بعد الفحص الإشعاعي.</p>
+      <h4>فترة الشفاء</h4>
+      <p>تستغرق الغرسة من 3 إلى 6 أشهر للاندماج الكامل مع العظم قبل تركيب التاج النهائي.</p>
+    `
+  },
+  {
+    thumb: '👶', cat: 'طب أسنان الأطفال', date: 'مارس 2026',
+    title: 'متى تبدأ زيارات طبيب الأسنان لطفلك؟',
+    excerpt: 'يُوصي الأطباء ببدء زيارات طبيب الأسنان عند ظهور السن الأول أو بحلول عيد الميلاد الأول. اعرف كيف تجعل الزيارة تجربة ممتعة لطفلك.',
+    content: `
+      <p>كثير من الآباء يعتقدون أن الأسنان اللبنية لا تحتاج عناية لأنها ستتساقط، لكن هذا المفهوم خاطئ تماماً.</p>
+      <h4>الزيارة الأولى</h4>
+      <p>تُوصي الجمعية الأمريكية لطب أسنان الأطفال ببدء الزيارات عند ظهور السن الأول أو بحلول عمر السنة.</p>
+      <h4>أهمية الأسنان اللبنية</h4>
+      <p>تحافظ الأسنان اللبنية على المسافة الصحيحة للأسنان الدائمة، وتساعد الطفل على الكلام والمضغ بشكل سليم.</p>
+      <h4>كيف تجعل الزيارة ممتعة؟</h4>
+      <p>لا تستخدم كلمات مثل "حقنة" أو "ألم" قبل الزيارة. اجعل الأمر مغامرة ممتعة، وأثنِ على شجاعة طفلك بعدها.</p>
+    `
+  },
+  {
+    thumb: '🩺', cat: 'علاج الأعصاب', date: 'فبراير 2026',
+    title: 'علاج العصب: الحقيقة vs الأساطير',
+    excerpt: 'كثير من الناس يخافون من علاج الأعصاب بناءً على معلومات مغلوطة. نكشف في هذا المقال الحقائق العلمية التي تُبطل الخوف غير المبرر.',
+    content: `
+      <p>علاج العصب أو "حشو القناة" من أكثر الإجراءات التي يخشاها المرضى، رغم أن معظم الخوف مبني على معلومات قديمة أو مغلوطة.</p>
+      <h4>الأسطورة: علاج العصب مؤلم جداً</h4>
+      <p>الحقيقة: مع التخدير الحديث، العملية غير مؤلمة في معظم الحالات. الألم الذي تشعر به قبل العلاج هو من الالتهاب، وليس من العلاج.</p>
+      <h4>الأسطورة: من الأفضل خلع السن</h4>
+      <p>الحقيقة: الحفاظ على السن الطبيعي دائماً أفضل. فقدان السن يؤدي إلى مشاكل في المضغ وانزياح الأسنان المجاورة.</p>
+      <h4>الأسطورة: العلاج يستغرق جلسات كثيرة</h4>
+      <p>الحقيقة: كثير من الحالات تُعالج في جلسة واحدة أو جلستين مع التقنيات الحديثة.</p>
+    `
+  },
+  {
+    thumb: '💎', cat: 'تجميل الأسنان', date: 'يناير 2026',
+    title: 'قشور البورسلين: طريقك للابتسامة المثالية',
+    excerpt: 'قشور البورسلين من أكثر إجراءات التجميل طلباً لأنها تمنح نتائج مذهلة وطويلة الأمد. تعرف على العملية من البداية للنهاية.',
+    content: `
+      <p>قشور البورسلين (Veneers) طبقات رقيقة من السيراميك تُلصق على السطح الأمامي للأسنان لتغيير شكلها ولونها وحجمها.</p>
+      <h4>لمن تناسب القشور؟</h4>
+      <p>مثالية لمن يعاني من تغير لون الأسنان، التشققات، الفجوات، أو الأسنان غير المنتظمة الشكل.</p>
+      <h4>خطوات العملية</h4>
+      <p>تبدأ بالفحص والتصميم الرقمي، ثم تحضير الأسنان (إزالة طبقة رقيقة من المينا)، ثم أخذ القياسات وتصنيع القشور في المختبر، وأخيراً اللصق النهائي.</p>
+      <h4>كم تدوم؟</h4>
+      <p>مع العناية الجيدة، تدوم قشور البورسلين من 10 إلى 15 سنة أو أكثر.</p>
+    `
+  }
+];
+
+const thumbs = [
+  /* 1 — تقويم الأسنان */
+  `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g1a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1B6CA8"/><stop offset="100%" stop-color="#2EC4B6"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#g1a)"/>
+    <!-- teeth row -->
+    <rect x="80" y="60" width="30" height="50" rx="8" fill="white" opacity="0.95"/>
+    <rect x="118" y="55" width="30" height="58" rx="8" fill="white" opacity="0.95"/>
+    <rect x="156" y="52" width="30" height="62" rx="8" fill="white" opacity="0.95"/>
+    <rect x="194" y="55" width="30" height="58" rx="8" fill="white" opacity="0.95"/>
+    <rect x="232" y="60" width="30" height="50" rx="8" fill="white" opacity="0.95"/>
+    <rect x="270" y="65" width="28" height="44" rx="8" fill="white" opacity="0.95"/>
+    <!-- braces wire -->
+    <line x1="75" y1="88" x2="305" y2="88" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- brackets -->
+    <rect x="88" y="83" width="14" height="10" rx="2" fill="#f59e0b"/>
+    <rect x="126" y="83" width="14" height="10" rx="2" fill="#f59e0b"/>
+    <rect x="164" y="83" width="14" height="10" rx="2" fill="#f59e0b"/>
+    <rect x="202" y="83" width="14" height="10" rx="2" fill="#f59e0b"/>
+    <rect x="240" y="83" width="14" height="10" rx="2" fill="#f59e0b"/>
+    <rect x="277" y="83" width="12" height="10" rx="2" fill="#f59e0b"/>
+    <!-- label -->
+    <text x="200" y="152" text-anchor="middle" fill="white" font-size="13" font-family="Cairo,sans-serif" opacity="0.85">تقويم الأسنان</text>
+  </svg>`,
+
+  /* 2 — تبييض الأسنان */
+  `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g2a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#38bdf8"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#g2a)"/>
+    <!-- big tooth -->
+    <path d="M160 40 Q170 30 180 32 Q190 25 200 28 Q210 25 220 32 Q230 30 240 40 L242 95 Q235 115 220 118 Q210 122 200 118 Q190 122 180 118 Q165 115 158 95 Z" fill="white" opacity="0.97"/>
+    <!-- shine lines -->
+    <line x1="260" y1="45" x2="278" y2="45" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <line x1="265" y1="58" x2="283" y2="58" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <line x1="258" y1="70" x2="270" y2="70" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    <!-- sparkles -->
+    <text x="130" y="65" font-size="18" fill="white" opacity="0.7">✦</text>
+    <text x="290" y="90" font-size="14" fill="white" opacity="0.6">✦</text>
+    <text x="145" y="100" font-size="10" fill="white" opacity="0.5">✦</text>
+    <text x="200" y="152" text-anchor="middle" fill="white" font-size="13" font-family="Cairo,sans-serif" opacity="0.85">تبييض الأسنان</text>
+  </svg>`,
+
+  /* 3 — زراعة الأسنان */
+  `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g3a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1B6CA8"/><stop offset="100%" stop-color="#145a8c"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#g3a)"/>
+    <!-- implant screw -->
+    <rect x="183" y="30" width="34" height="12" rx="6" fill="#2EC4B6"/>
+    <rect x="188" y="42" width="24" height="55" rx="4" fill="#e0f2fe"/>
+    <!-- screw threads -->
+    <line x1="188" y1="52" x2="212" y2="52" stroke="#1B6CA8" stroke-width="2.5"/>
+    <line x1="188" y1="62" x2="212" y2="62" stroke="#1B6CA8" stroke-width="2.5"/>
+    <line x1="188" y1="72" x2="212" y2="72" stroke="#1B6CA8" stroke-width="2.5"/>
+    <line x1="188" y1="82" x2="212" y2="82" stroke="#1B6CA8" stroke-width="2.5"/>
+    <!-- implant tip -->
+    <polygon points="188,97 212,97 200,115" fill="#e0f2fe"/>
+    <!-- crown on top -->
+    <ellipse cx="200" cy="28" rx="22" ry="10" fill="white" opacity="0.95"/>
+    <!-- gum line -->
+    <path d="M120 120 Q200 105 280 120" stroke="#2EC4B6" stroke-width="3" fill="none" opacity="0.7"/>
+    <text x="200" y="152" text-anchor="middle" fill="white" font-size="13" font-family="Cairo,sans-serif" opacity="0.85">زراعة الأسنان</text>
+  </svg>`,
+
+  /* 4 — طب أسنان الأطفال */
+  `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g4a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#fb923c"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#g4a)"/>
+    <!-- child face -->
+    <circle cx="200" cy="75" r="45" fill="white" opacity="0.15"/>
+    <circle cx="200" cy="75" r="38" fill="#fff7ed" opacity="0.95"/>
+    <!-- eyes -->
+    <circle cx="187" cy="67" r="5" fill="#1B6CA8"/>
+    <circle cx="213" cy="67" r="5" fill="#1B6CA8"/>
+    <circle cx="189" cy="65" r="2" fill="white"/>
+    <circle cx="215" cy="65" r="2" fill="white"/>
+    <!-- smile -->
+    <path d="M186 82 Q200 95 214 82" stroke="#f97316" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- small teeth in smile -->
+    <rect x="193" y="84" width="8" height="6" rx="2" fill="white"/>
+    <rect x="203" y="84" width="8" height="6" rx="2" fill="white"/>
+    <!-- cheek blush -->
+    <circle cx="178" cy="78" r="7" fill="#fca5a5" opacity="0.5"/>
+    <circle cx="222" cy="78" r="7" fill="#fca5a5" opacity="0.5"/>
+    <!-- stars around -->
+    <text x="130" y="55" font-size="16" fill="white" opacity="0.7">★</text>
+    <text x="258" y="55" font-size="16" fill="white" opacity="0.7">★</text>
+    <text x="145" y="110" font-size="12" fill="white" opacity="0.5">★</text>
+    <text x="200" y="152" text-anchor="middle" fill="white" font-size="13" font-family="Cairo,sans-serif" opacity="0.85">طب أسنان الأطفال</text>
+  </svg>`,
+
+  /* 5 — علاج الأعصاب */
+  `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g5a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#a78bfa"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#g5a)"/>
+    <!-- tooth outline -->
+    <path d="M155 35 Q168 25 182 28 Q192 22 200 25 Q208 22 218 28 Q232 25 245 35 L248 88 Q240 112 225 116 Q212 120 200 116 Q188 120 175 116 Q160 112 152 88 Z" fill="white" opacity="0.15" stroke="white" stroke-width="2"/>
+    <path d="M158 37 Q170 28 183 31 Q192 25 200 28 Q208 25 217 31 Q230 28 242 37 L244 87 Q237 109 223 113 Q211 117 200 113 Q189 117 177 113 Q163 109 156 87 Z" fill="white" opacity="0.9"/>
+    <!-- root canals -->
+    <path d="M193 90 L188 120" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+    <path d="M200 92 L200 125" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+    <path d="M207 90 L212 120" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+    <!-- nerve lines inside -->
+    <path d="M185 60 Q192 75 188 90" stroke="#a78bfa" stroke-width="2" fill="none" opacity="0.7"/>
+    <path d="M215 60 Q208 75 212 90" stroke="#a78bfa" stroke-width="2" fill="none" opacity="0.7"/>
+    <text x="200" y="152" text-anchor="middle" fill="white" font-size="13" font-family="Cairo,sans-serif" opacity="0.85">علاج الأعصاب</text>
+  </svg>`,
+
+  /* 6 — قشور البورسلين */
+  `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g6a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#2EC4B6"/>
+      </linearGradient>
+      <linearGradient id="g6b" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f0fffe"/><stop offset="100%" stop-color="#ccfbf1"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill="url(#g6a)"/>
+    <!-- 5 veneers / teeth -->
+    <rect x="108" y="52" width="28" height="60" rx="10" fill="url(#g6b)" opacity="0.97"/>
+    <rect x="142" y="46" width="30" height="68" rx="10" fill="url(#g6b)" opacity="0.97"/>
+    <rect x="178" y="42" width="32" height="72" rx="11" fill="url(#g6b)" opacity="0.97"/>
+    <rect x="216" y="46" width="30" height="68" rx="10" fill="url(#g6b)" opacity="0.97"/>
+    <rect x="252" y="52" width="28" height="60" rx="10" fill="url(#g6b)" opacity="0.97"/>
+    <!-- shine on each -->
+    <line x1="115" y1="58" x2="115" y2="74" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    <line x1="150" y1="53" x2="150" y2="72" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    <line x1="187" y1="49" x2="187" y2="70" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    <line x1="224" y1="53" x2="224" y2="72" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    <line x1="259" y1="58" x2="259" y2="74" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    <!-- sparkle -->
+    <text x="310" y="65" font-size="22" fill="white" opacity="0.75">✦</text>
+    <text x="80" y="80" font-size="16" fill="white" opacity="0.55">✦</text>
+    <text x="200" y="152" text-anchor="middle" fill="white" font-size="13" font-family="Cairo,sans-serif" opacity="0.85">قشور البورسلين</text>
+  </svg>`
+];
+
+const grid = document.getElementById('blogGrid');
+grid.innerHTML = articles.map((a, i) => `
+  <div class="blog-card">
+    <div class="blog-card__thumb">${thumbs[i]}</div>
+    <div class="blog-card__body">
+      <div class="blog-card__meta">
+        <span class="blog-card__cat">${a.cat}</span>
+        <span class="blog-card__date">📅 ${a.date}</span>
+      </div>
+      <h3>${a.title}</h3>
+      <p>${a.excerpt}</p>
+      <button class="blog-card__readmore" onclick="openArticle(${i})">اقرأ المزيد ←</button>
+    </div>
+  </div>`).join('');
+
+function openArticle(i) {
+  const a = articles[i];
+  document.getElementById('modalTitle').textContent = a.title;
+  document.getElementById('modalMeta').innerHTML =
+    `<span class="blog-card__cat">${a.cat}</span><span class="blog-card__date" style="margin-right:8px">📅 ${a.date}</span>`;
+  document.getElementById('modalBody').innerHTML = a.content;
+  document.getElementById('articleModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('articleModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('articleModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
